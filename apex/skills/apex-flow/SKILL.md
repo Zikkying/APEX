@@ -34,16 +34,16 @@ Consult `create --help` or `describe-parameters` when needed.
 
 ## 2. Check once and submit
 
-Run `validate_inputs.py --param param.json --global global.json` once on the
-final inputs, then submit after `Validation PASSED`. Use the
-[submission script](reference/submission.md) to combine this check with
-`python -m apex submit param.json -c global.json`.
+On the MM management node, package the generated job directory (including
+`param.json`, `global.json`, structures and calculator inputs) with the skill's
+`scripts/` and `data/` under `.apex-skill/`. Submit this bundle to the outer
+Bohrium job using the APEX/CPU image.
 
-If MM lacks local APEX, run the check in the APEX/CPU image as part of the
-outer Bohrium job. For a requested preview or `gamma_surface`, run
-`apex preview param.json` there first; use a separate CPU preflight job when
-the preview needs user review. The [preflight procedure](reference/submission.md#preflight-in-the-apexcpu-image)
-contains the staging and commands. Repeat checks when inputs change.
+Inside that job, run the [outer job script](reference/submission.md#outer-job-runsh-template)
+from the input directory. Its APEX interpreter runs `validate_inputs.py` on the
+final inputs. After `Validation PASSED`, run any requested preview (required
+for `gamma_surface`) and then `python -m apex submit param.json -c global.json`.
+If the user wants to review the preview first, stop there for review.
 
 Keep the submit client running for automatic result retrieval.
 [Execution profile](reference/execution-profile.md) describes this edition.

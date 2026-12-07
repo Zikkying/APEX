@@ -93,11 +93,9 @@ the job directory is packaged:
 
 ## Preflight in the APEX/CPU image
 
-The MM Agent prepares files; an APEX runtime performs geometry preparation and
-scientific validation. Probe the Agent interpreter with
-`python -c "import apex, pymatgen, monty"`. When it is unavailable, use the
-APEX/CPU image from [Runtime images](runtime-images.md) for a short CPU preflight
-job. Select an available CPU resource with enough memory for the structure.
+Run scientific validation in the outer Bohrium job using the APEX/CPU image.
+For a preview requiring user review, use a CPU preflight job and return its
+artifacts before launching the calculation.
 
 Stage the generated job directory, all referenced input files, and the current
 skill's `scripts/` and `data/` directories under `.apex-skill/` in that job.
@@ -286,17 +284,9 @@ The following is a type-annotated shape, not valid JSON:
 ```
 
 Quoted digits such as `"program_id": "..."` are invalid for DPDispatcher even
-though they look numeric. From the task directory, always run:
-
-```bash
-cd <job-dir>
-python <skill-root>/scripts/validate_inputs.py \
-  --param param.json --global global.json
-```
-
-Do not upload or submit unless validation reports `Validation PASSED` and both
-project ID lines report `type=int`. Submit the newly validated directory as a
-new outer Bohrium job; retrying an old outer job reuses its old input snapshot.
+though they look numeric. In the outer job, check that validation reports
+`Validation PASSED` and both project ID lines report `type=int`. If inputs
+change, package them into a new outer job so it receives the corrected files.
 
 > For the default DeePMD GPU image, use `scass_type: "1 * NVIDIA L20_48g"`. MACE/NEP require a separate custom runtime.
 > Before submitting, run `scripts/validate_apex_combo.py check` on the chosen image × scass_type.
